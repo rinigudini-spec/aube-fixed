@@ -1,0 +1,228 @@
+<resources>
+    <string name="app_name">Aube</string>
+    <string name="notif_channel_tracking_name">Suivi du sommeil</string>
+    <string name="notif_channel_tracking_desc">Notification discrète pendant que Aube surveille ton sommeil léger</string>
+    <string name="notif_channel_alarm_name">Alarme</string>
+    <string name="notif_channel_alarm_desc">Sonnerie du réveil Aube</string>
+    <string name="notif_channel_routine_name">Routine du matin</string>
+    <string name="notif_channel_routine_desc">Rappels eau, lumière et petit-déjeuner après le réveil</string>
+
+    <!-- Common -->
+    <string name="cd_back">Retour</string>
+    <string name="cd_settings">Réglages</string>
+    <string name="cd_delete_reminder">Supprimer ce rappel</string>
+    <string name="cd_qr_card">QR-code Aube à imprimer</string>
+    <string name="action_allow">Autoriser</string>
+    <string name="action_check">Vérifier</string>
+    <string name="action_continue">Continuer</string>
+    <string name="action_skip">Passer</string>
+    <string name="action_start">Commencer</string>
+    <string name="action_finish">Terminer</string>
+    <string name="label_weekday">Semaine</string>
+    <string name="label_weekend">Week-end</string>
+    <string name="label_separate_weekend">Horaire différent le week-end</string>
+    <string name="unit_minutes_short">min</string>
+    <string name="duration_hours">%1$s h</string>
+    <string name="duration_hours_minutes">%1$s h %2$s min</string>
+
+    <!-- Home -->
+    <string name="home_checks_incomplete">À terminer dans Réglages pour activer</string>
+    <string name="home_disabled">Désactivé</string>
+    <string name="home_exception_suffix">  ·  exception</string>
+    <string name="home_revert_override">Revenir à l\'horaire habituel</string>
+    <string name="home_early_wake_hint">Dès %1$s si sommeil léger</string>
+    <string name="home_countdown_hours_minutes">Sonne dans %1$s h %2$s min</string>
+    <string name="home_countdown_minutes">Sonne dans %1$s min</string>
+    <string name="home_sleep_lock_message">Verrouillé pour la nuit. Impossible de changer d\'avis une fois censé(e) dormir.</string>
+    <string name="home_why_strict_link">Pourquoi ce réveil est aussi strict ›</string>
+    <string name="day_today">Aujourd\'hui</string>
+    <string name="day_tomorrow">Demain</string>
+
+    <!-- Wake window editor -->
+    <string name="wake_window_latest_label">Réveil au plus tard</string>
+    <string name="wake_window_early_title">Se réveiller plus tôt si possible</string>
+    <string name="wake_window_early_disabled">Désactivé — sonne pile à l\'heure ci-dessus.</string>
+    <string name="wake_window_early_enabled">Jusqu\'à %1$s min plus tôt, dès %2$s, si tu es déjà en train de te réveiller naturellement.</string>
+
+    <!-- Settings -->
+    <string name="title_settings">Réglages</string>
+    <string name="settings_reliability_title">Fiabilité</string>
+    <string name="settings_reliability_ok">Tout est en ordre — le réveil peut être activé</string>
+    <string name="settings_reliability_pending">Le réveil reste désactivé tant que ces réglages ne sont pas faits</string>
+    <string name="settings_dawn_title">Lever de soleil</string>
+    <string name="settings_dawn_minutes_before">%1$s min avant le réveil</string>
+    <string name="settings_music_title">Musique de réveil</string>
+    <string name="settings_music_none">Aucun son choisi — la sonnerie par défaut du téléphone sera utilisée</string>
+    <string name="settings_music_custom">Son personnalisé activé</string>
+    <string name="settings_music_choose">Choisir un fichier audio</string>
+    <string name="settings_music_change">Changer le fichier</string>
+    <string name="settings_vibration_label">Vibreur pendant la sonnerie</string>
+    <string name="settings_qr_label">QR-code d\'arrêt</string>
+    <string name="settings_qr_default">Aube (par défaut) ›</string>
+    <string name="settings_qr_custom">Personnalisé ›</string>
+    <string name="settings_routine_label">Routine du matin</string>
+    <string name="settings_routine_suffix">Rappels ›</string>
+    <string name="settings_language_label">Langue</string>
+    <string name="settings_language_system">Langue du téléphone</string>
+    <string name="settings_permissions_label">Permissions</string>
+    <string name="settings_permissions_ok">OK ›</string>
+    <string name="settings_permissions_pending">À compléter ›</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="settings_hardcore_label">Mode hardcore</string>
+    <string name="settings_hardcore_active">Actif ›</string>
+    <string name="settings_hardcore_inactive">Désactivé ›</string>
+    <string name="hardcore_title">Mode hardcore</string>
+    <string name="hardcore_status_active">Actif — impossible d\'éteindre le téléphone pendant que le réveil sonne.</string>
+    <string name="hardcore_status_inactive">Désactivé — le menu d\'extinction peut encore couper le réveil.</string>
+    <string name="hardcore_what_it_does">Pendant la sonnerie, le mode hardcore demande à Android lui-même de :</string>
+    <string name="hardcore_blocks_power_menu">Cacher le menu d\'extinction (l\'appui long sur Power ne fait rien).</string>
+    <string name="hardcore_blocks_leave_screen">Verrouiller l\'écran du réveil : ni Accueil, ni Récents, ni barre d\'état, ni écran de verrouillage.</string>
+    <string name="hardcore_blocks_force_stop">Refuser l\'arrêt forcé, l\'effacement des données et la désinstallation depuis les Réglages.</string>
+    <string name="hardcore_blocks_safe_mode">Refuser le mode sans échec et la réinitialisation depuis les Réglages.</string>
+    <string name="hardcore_blocks_clock">Garder l\'heure du réseau pour qu\'on ne puisse pas avancer l\'horloge au-delà du réveil.</string>
+    <string name="hardcore_limits">Ce qu\'il ne peut pas empêcher : maintenir Power ~10 s force un redémarrage matériel — le réveil resonne alors juste après le démarrage. Laisser la batterie se vider marche aussi : garde le téléphone branché.</string>
+    <string name="hardcore_how_to_enable">L\'activation demande un ordinateur avec adb, une seule fois. Android ne l\'autorise que sur un téléphone sans aucun compte :</string>
+    <string name="hardcore_step_accounts">Retire tous les comptes (Google, Xiaomi…) et tout second espace/utilisateur du téléphone.</string>
+    <string name="hardcore_step_usb_debug">Active le débogage USB dans les Options pour développeurs et branche le téléphone.</string>
+    <string name="hardcore_step_command">Lance cette commande, puis reviens sur cet écran :</string>
+    <string name="hardcore_release_button">Désactiver le mode hardcore</string>
+    <string name="hardcore_release_refused_ringing">Pas pendant que le réveil sonne.</string>
+    <string name="hardcore_release_confirm_title">Désactiver le mode hardcore ?</string>
+    <string name="hardcore_release_confirm_text">Le menu d\'extinction fonctionnera de nouveau pendant les réveils. Le réactiver demandera de nouveau adb et un téléphone sans compte.</string>
+    <string name="hardcore_release_confirm_button">Désactiver</string>
+
+    <string name="notif_channel_charge_name">Garde-batterie</string>
+    <string name="notif_channel_charge_desc">Rappels pour brancher le téléphone du réveil avant que la batterie soit vide</string>
+    <string name="charge_notif_title">Branche le téléphone</string>
+    <string name="charge_notif_text_low">Batterie à %1$s %%. Le réveil s\'éteint avec la batterie — ça sonnera jusqu\'à ce que le téléphone charge.</string>
+    <string name="charge_notif_text_night">Le téléphone du réveil doit être en charge pour la nuit. Ça sonnera jusqu\'à ce qu\'il soit branché.</string>
+    <string name="charge_chirp_text">Branche le téléphone pour arrêter ça.</string>
+    <string name="onboarding_charge_headline">À quelle heure te rappeler de le brancher ?</string>
+    <string name="onboarding_charge_subtitle">Le réveil s\'éteint avec la batterie. À partir de cette heure, si le téléphone ne charge pas, il bipe toutes les quelques minutes jusqu\'à ce qu\'il soit branché.</string>
+    <string name="onboarding_charge_tap_to_change">Touche l\'heure pour la changer</string>
+    <string name="onboarding_charge_body">Choisis un moment où tu es encore debout. Une fois dans ta fenêtre de sommeil, plus aucun bip — quelle que soit la batterie.</string>
+    <string name="onboarding_charge_skip">Pas de rappel</string>
+    <string name="settings_charge_reminder_label">Rappel de branchement</string>
+    <string name="settings_charge_reminder_at">À partir de %1$s jusqu\'au branchement ›</string>
+    <string name="settings_charge_reminder_off">Désactivé — seule une batterie faible bipe</string>
+    <string name="sleep_lock_body">Nuit. Le téléphone reste verrouillé jusqu\'au réveil.</string>
+
+    <!-- Reliability checks -->
+    <string name="check_exact_alarms">Alarmes exactes</string>
+    <string name="check_notifications">Notifications</string>
+    <string name="check_battery">Économie de batterie</string>
+    <string name="check_battery_hint">Choisis l\'option la plus permissive : « Sans restriction » ou « Ne pas optimiser ».</string>
+    <string name="check_fullscreen">Affichage plein écran</string>
+    <string name="check_overlay">Affichage par-dessus les autres apps</string>
+    <string name="check_overlay_hint">Garde l\'alarme visible même si tu arrives à ouvrir une autre app ou les réglages pendant qu\'elle sonne.</string>
+    <string name="check_oem_autostart">Démarrage automatique</string>
+    <string name="check_oem_autostart_hint">Certains fabricants (Xiaomi, Huawei, Oppo, Vivo, Samsung, OnePlus...) restreignent les apps en arrière-plan au-delà d\'Android. Autorise le démarrage automatique, ou retire l\'app de la mise en veille, sur l\'écran suivant pour qu\'Aube continue de tourner pendant la nuit.</string>
+
+    <!-- QR setup -->
+    <string name="qr_setup_scan_hint">Vise n\'importe quel code-barres ou QR déjà chez toi — un livre, un emballage</string>
+    <string name="qr_setup_intro">Pour vraiment te lever, l\'alarme s\'arrête seulement en scannant ce QR-code — impossible depuis le lit.</string>
+    <string name="qr_setup_print_button">Imprimer le QR-code Aube</string>
+    <string name="qr_setup_active_default">Ce QR-code est actif — colle-le loin du lit.</string>
+    <string name="qr_setup_default_hint">C\'est le même code sur chaque installation d\'Aube — scanner ton propre code-barres le rend vraiment impossible à contourner sans y penser.</string>
+    <string name="qr_setup_active_custom">Un QR-code personnalisé est actif à la place de celui-ci.</string>
+    <string name="qr_setup_reset_default">Revenir au QR-code Aube par défaut</string>
+    <string name="qr_setup_use_other">Utiliser un autre QR-code</string>
+
+    <!-- Routine settings -->
+    <string name="routine_intro">Un rappel après le réveil pour chaque chose que tu veux ne pas oublier — ajoute, modifie ou supprime librement</string>
+    <string name="routine_delay_label">Délai après le réveil</string>
+    <string name="routine_add_button">Ajouter un rappel</string>
+    <string name="routine_message_label">Message</string>
+    <string name="routine_message_placeholder">Ce que tu veux voir écrit dans la notification</string>
+
+    <!-- Why strict -->
+    <string name="why_strict_title">Pourquoi si strict ?</string>
+    <string name="why_strict_intro">Rien ici n\'est là pour t\'embêter — chaque contrainte a une raison précise.</string>
+    <string name="why_strict_point1_title">Pas de bouton « rappel »</string>
+    <string name="why_strict_point1_body">Se rendormir quelques minutes fragmente le sommeil et laisse une inertie plus forte au réveil suivant — on se sent souvent plus fatigué après un rappel qu\'avant.</string>
+    <string name="why_strict_point2_title">La même heure chaque jour</string>
+    <string name="why_strict_point2_body">Un horaire de lever irrégulier dérègle l\'horloge interne bien plus qu\'un peu moins de sommeil ponctuellement. La régularité compte plus que la durée exacte.</string>
+    <string name="why_strict_point3_title">Une lumière qui monte avant la sonnerie</string>
+    <string name="why_strict_point3_body">Une lumière progressive avant l\'heure prépare le corps à se réveiller, en s\'appuyant sur la sensibilité de l\'œil pour freiner la mélatonine avant même que l\'alarme sonne.</string>
+    <string name="why_strict_point4_title">Un peu plus tôt si le sommeil est déjà léger</string>
+    <string name="why_strict_point4_body">Se réveiller pendant une phase de sommeil léger plutôt qu\'en plein sommeil profond rend le réveil beaucoup moins brutal — d\'où la fenêtre « dès X si sommeil léger ».</string>
+    <string name="why_strict_point5_title">Un QR-code à scanner, pas un bouton</string>
+    <string name="why_strict_point5_body">Le seul vrai frein contre le réflexe de se rendormir, c\'est un geste qui demande de vraiment se lever et bouger — pas quelque chose à portée de main dans le lit.</string>
+    <string name="why_strict_closing">Objectif : que ce réveil marche vraiment, y compris les jours où tu n\'en as pas envie.</string>
+
+    <!-- Onboarding: welcome -->
+    <string name="onboarding_welcome_headline">Un réveil qui suit ta science du sommeil</string>
+    <string name="onboarding_welcome_subtitle">Pas juste une heure qui sonne fort.</string>
+    <string name="onboarding_feature_light_title">Lumière progressive</string>
+    <string name="onboarding_feature_light_desc">L\'écran simule un lever de soleil avant que l\'alarme sonne.</string>
+    <string name="onboarding_feature_sleep_title">Sommeil léger détecté</string>
+    <string name="onboarding_feature_sleep_desc">Peut sonner un peu plus tôt si tu es déjà en train de te réveiller.</string>
+    <string name="onboarding_feature_qr_title">Impossible à ignorer</string>
+    <string name="onboarding_feature_qr_desc">Un QR-code à scanner pour l\'arrêter, volume verrouillé pendant la sonnerie.</string>
+    <string name="onboarding_feature_routine_title">Une routine après</string>
+    <string name="onboarding_feature_routine_desc">Rappels eau, lumière, petit-déjeuner, à ton rythme.</string>
+
+    <!-- Onboarding: wake time -->
+    <string name="onboarding_wake_headline">À quelle heure dois-tu être debout ?</string>
+    <string name="onboarding_wake_subtitle">Tu pourras tout changer plus tard depuis l\'accueil.</string>
+
+    <!-- Onboarding: sleep duration -->
+    <string name="onboarding_sleep_headline">Combien d\'heures de sommeil veux-tu ?</string>
+    <string name="onboarding_sleep_subtitle">Verrouille le réveil une fois dans cette fenêtre avant l\'heure de réveil, pour qu\'un toi à moitié endormi ne puisse pas l\'éteindre discrètement ou le repousser.</string>
+
+    <!-- Onboarding: QR code -->
+    <string name="onboarding_qr_headline">Comment tu vas vraiment te lever</string>
+    <string name="onboarding_qr_subtitle">Pas de bouton « j\'ai vu », pas de snooze : l\'alarme s\'arrête seulement en scannant un QR-code physique — il faut te lever pour l\'atteindre.</string>
+    <string name="onboarding_qr_body">Ce QR-code est déjà actif, sans rien configurer. Imprime-le maintenant et colle-le loin du lit — ou choisis un autre QR-code plus tard dans Réglages.</string>
+    <string name="onboarding_qr_personalize_hint">Ce code par défaut est le même sur chaque installation d\'Aube. Pour un rituel que toi seul(e) peux déjouer, remplace-le plus tard par ton propre code-barres dans Réglages.</string>
+    <string name="onboarding_qr_print_now">Imprimer maintenant</string>
+
+    <!-- Onboarding: reliability -->
+    <string name="onboarding_reliability_headline">Pour que ça marche vraiment cette nuit</string>
+    <string name="onboarding_reliability_subtitle">Android peut couper une alarme en arrière-plan sans ça.</string>
+    <string name="onboarding_reliability_all_ok">Tout est en ordre.</string>
+    <string name="onboarding_reliability_continue_partial">Continuer sans tout autoriser</string>
+
+    <!-- Alarm ringing screen -->
+    <string name="alarm_light_message">Le jour se lève doucement…</string>
+    <string name="alarm_ringing_message">C\'est l\'heure de te lever</string>
+    <string name="alarm_already_awake_button">Je suis déjà réveillé</string>
+    <string name="alarm_mute_countdown">Son coupé — reprise dans %1$s</string>
+    <string name="alarm_stop_button">Arrêter l\'alarme</string>
+    <string name="alarm_mute_button">Couper le son %1$s min</string>
+
+    <!-- QR dismiss -->
+    <string name="qr_dismiss_wrong_code">Ce n\'est pas le bon QR-code</string>
+    <string name="qr_dismiss_instruction">Scanne ton QR-code pour arrêter l\'alarme</string>
+    <string name="qr_dismiss_no_code_link">Je n\'ai pas mon QR-code</string>
+    <string name="emergency_title">Pas de QR-code sous la main ?</string>
+    <string name="emergency_subtitle">Retape-la exactement, caractère par caractère. Une seule erreur relance avec une nouvelle chaîne, plus longue.</string>
+    <string name="emergency_error">Mauvais caractère. Nouvelle chaîne, plus longue.</string>
+    <string name="emergency_back_to_scan">Revenir au scan</string>
+
+    <!-- Camera -->
+    <string name="camera_permission_required">Autorisation caméra nécessaire</string>
+    <string name="camera_permission_allow">Autoriser la caméra</string>
+
+    <!-- Notifications -->
+    <string name="notif_missed_title">Réveil non confirmé</string>
+    <string name="notif_missed_text">L\'alarme s\'est arrêtée d\'elle-même sans scan — tu n\'étais peut-être pas là.</string>
+    <string name="notif_tracking_title">Aube surveille ton sommeil</string>
+    <string name="notif_tracking_text">Réveil discret prévu entre maintenant et l\'heure limite</string>
+
+    <!-- Overlay -->
+    <string name="overlay_still_ringing_title">L\'alarme sonne toujours</string>
+    <string name="overlay_still_ringing_subtitle">Scanne ton QR-code pour l\'arrêter.</string>
+    <string name="overlay_return_button">Revenir à l\'alarme</string>
+
+    <!-- Printable QR card -->
+    <string name="qr_card_subtitle">TON RITUEL DU MATIN</string>
+    <string name="qr_card_instruction">Scanne ce QR-code chaque matin pour arrêter l\'alarme.</string>
+    <string name="qr_card_tagline">Colle-moi loin du lit — là où tu dois te lever pour venir.</string>
+    <string name="qr_card_print_job_title">Aube — QR-code d\'arrêt</string>
+
+    <!-- Default routine reminders (seeded once per install, then user-editable) -->
+    <string name="reminder_default_water">Ton corps est déshydraté après la nuit — ça aide vraiment la vigilance.</string>
+    <string name="reminder_default_light">Une vraie fenêtre ou l\'extérieur, quelques minutes : bien plus efficace que l\'écran pour ton horloge interne.</string>
+    <string name="reminder_default_breakfast">Dernière étape de la routine du matin.</string>
+</resources>

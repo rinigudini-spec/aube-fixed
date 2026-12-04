@@ -1,0 +1,235 @@
+<resources>
+    <string name="app_name">Aube</string>
+    <string name="notif_channel_tracking_name">Sleep tracking</string>
+    <string name="notif_channel_tracking_desc">Discreet notification while Aube monitors your light sleep</string>
+    <string name="notif_channel_alarm_name">Alarm</string>
+    <string name="notif_channel_alarm_desc">Aube alarm ringing</string>
+    <string name="notif_channel_routine_name">Morning routine</string>
+    <string name="notif_channel_routine_desc">Water, light and breakfast reminders after waking up</string>
+    <!-- Read by Android at the platform level for the foreground-service special-use policy
+         declaration, never shown to users — must not vary by locale, or the manifest's
+         resource reference becomes ambiguous ("varies by configuration") and fails a release
+         build's lint. -->
+    <string name="fgs_special_use_subtype" translatable="false">Movement tracking during sleep for a smart alarm</string>
+
+    <!-- Common -->
+    <string name="cd_back">Back</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_delete_reminder">Delete this reminder</string>
+    <string name="cd_qr_card">Aube QR code to print</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_check">Check</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_start">Get started</string>
+    <string name="action_finish">Finish</string>
+    <string name="label_weekday">Weekdays</string>
+    <string name="label_weekend">Weekend</string>
+    <string name="label_separate_weekend">Different weekend schedule</string>
+    <string name="unit_minutes_short">min</string>
+    <string name="duration_hours">%1$s h</string>
+    <string name="duration_hours_minutes">%1$s h %2$s min</string>
+
+    <!-- Home -->
+    <string name="home_checks_incomplete">Finish setup in Settings to enable</string>
+    <string name="home_disabled">Disabled</string>
+    <string name="home_exception_suffix">  ·  exception</string>
+    <string name="home_revert_override">Back to usual schedule</string>
+    <string name="home_early_wake_hint">From %1$s if in light sleep</string>
+    <string name="home_countdown_hours_minutes">Rings in %1$s h %2$s min</string>
+    <string name="home_countdown_minutes">Rings in %1$s min</string>
+    <string name="home_sleep_lock_message">Locked for the night. No changing your mind once you\'re supposed to be asleep.</string>
+    <string name="home_why_strict_link">Why this alarm is so strict ›</string>
+    <string name="day_today">Today</string>
+    <string name="day_tomorrow">Tomorrow</string>
+
+    <!-- Wake window editor -->
+    <string name="wake_window_latest_label">Wake up by</string>
+    <string name="wake_window_early_title">Wake up earlier if possible</string>
+    <string name="wake_window_early_disabled">Off — rings exactly at the time above.</string>
+    <string name="wake_window_early_enabled">Up to %1$s min earlier, from %2$s, if you\'re already waking up naturally.</string>
+
+    <!-- Settings -->
+    <string name="title_settings">Settings</string>
+    <string name="settings_reliability_title">Reliability</string>
+    <string name="settings_reliability_ok">Everything looks good — the alarm can be turned on</string>
+    <string name="settings_reliability_pending">The alarm stays off until these are set up</string>
+    <string name="settings_dawn_title">Sunrise simulation</string>
+    <string name="settings_dawn_minutes_before">%1$s min before wake-up</string>
+    <string name="settings_music_title">Wake-up sound</string>
+    <string name="settings_music_none">No sound chosen — the phone\'s default ringtone will be used</string>
+    <string name="settings_music_custom">Custom sound enabled</string>
+    <string name="settings_music_choose">Choose an audio file</string>
+    <string name="settings_music_change">Change the file</string>
+    <string name="settings_vibration_label">Vibrate while ringing</string>
+    <string name="settings_qr_label">Dismiss QR code</string>
+    <string name="settings_qr_default">Aube (default) ›</string>
+    <string name="settings_qr_custom">Custom ›</string>
+    <string name="settings_routine_label">Morning routine</string>
+    <string name="settings_routine_suffix">Reminders ›</string>
+    <string name="settings_language_label">Language</string>
+    <string name="settings_language_system">Phone\'s language</string>
+    <string name="settings_permissions_label">Permissions</string>
+    <string name="settings_permissions_ok">OK ›</string>
+    <string name="settings_permissions_pending">To complete ›</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="settings_hardcore_label">Hardcore mode</string>
+    <string name="settings_hardcore_active">Active ›</string>
+    <string name="settings_hardcore_inactive">Off ›</string>
+    <string name="hardcore_title">Hardcore mode</string>
+    <string name="hardcore_status_active">Active — the phone cannot be turned off while the alarm rings.</string>
+    <string name="hardcore_status_inactive">Off — the power menu can still end the alarm.</string>
+    <string name="hardcore_what_it_does">While the alarm rings, hardcore mode makes Android itself:</string>
+    <string name="hardcore_blocks_power_menu">Hide the power menu (long-press on the power button does nothing).</string>
+    <string name="hardcore_blocks_leave_screen">Lock the alarm screen: no Home, no Recents, no status bar, no lock screen.</string>
+    <string name="hardcore_blocks_force_stop">Refuse force stop, clear data and uninstall from Settings.</string>
+    <string name="hardcore_blocks_safe_mode">Refuse safe mode and factory reset from Settings.</string>
+    <string name="hardcore_blocks_clock">Keep the clock on network time so it can\'t be moved past the alarm.</string>
+    <string name="hardcore_limits">What it can\'t stop: holding the power button ~10 s forces a hardware reboot — the alarm then rings again right after boot. Letting the battery die also works, so keep the phone plugged in.</string>
+    <string name="hardcore_how_to_enable">Turning it on needs a computer with adb, once. Android only allows it on a phone with no accounts:</string>
+    <string name="hardcore_step_accounts">Remove every account (Google, Xiaomi…) and any second space/user from the phone.</string>
+    <string name="hardcore_step_usb_debug">Enable USB debugging in Developer options and plug the phone in.</string>
+    <string name="hardcore_step_command">Run this command, then come back to this screen:</string>
+    <string name="hardcore_release_button">Turn hardcore mode off</string>
+    <string name="hardcore_release_refused_ringing">Not while the alarm is ringing.</string>
+    <string name="hardcore_release_confirm_title">Turn hardcore mode off?</string>
+    <string name="hardcore_release_confirm_text">The power menu will work again during alarms. Turning it back on needs adb and a phone with no accounts again.</string>
+    <string name="hardcore_release_confirm_button">Turn off</string>
+
+    <string name="notif_channel_charge_name">Charge guard</string>
+    <string name="notif_channel_charge_desc">Reminders to plug the alarm phone in before the battery runs out</string>
+    <string name="charge_notif_title">Plug the phone in</string>
+    <string name="charge_notif_text_low">Battery at %1$s%%. The alarm dies with the battery — it will keep chirping until the phone is charging.</string>
+    <string name="charge_notif_text_night">The alarm phone must be charging for the night. It will keep chirping until it is plugged in.</string>
+    <string name="charge_chirp_text">Plug the phone in to stop this.</string>
+    <string name="onboarding_charge_headline">When should we remind you to plug it in?</string>
+    <string name="onboarding_charge_subtitle">The alarm dies with the battery. From this time on, if the phone isn\'t charging, it chirps every few minutes until it is.</string>
+    <string name="onboarding_charge_tap_to_change">Tap the time to change it</string>
+    <string name="onboarding_charge_body">Pick a moment when you\'re still up. Once you\'re in your sleep window, nothing ever chirps — whatever the battery.</string>
+    <string name="onboarding_charge_skip">No reminder</string>
+    <string name="settings_charge_reminder_label">Plug-in reminder</string>
+    <string name="settings_charge_reminder_at">From %1$s until plugged in ›</string>
+    <string name="settings_charge_reminder_off">Off — only a low battery chirps</string>
+    <string name="sleep_lock_body">Night. The phone stays locked until the alarm.</string>
+
+    <!-- Reliability checks -->
+    <string name="check_exact_alarms">Exact alarms</string>
+    <string name="check_notifications">Notifications</string>
+    <string name="check_battery">Battery saver</string>
+    <string name="check_battery_hint">Pick the most permissive option: \"Unrestricted\" or \"Don\'t optimize\".</string>
+    <string name="check_fullscreen">Full-screen display</string>
+    <string name="check_overlay">Display over other apps</string>
+    <string name="check_overlay_hint">Keeps the alarm visible even if you manage to open another app or Settings while it\'s ringing.</string>
+    <string name="check_oem_autostart">Autostart</string>
+    <string name="check_oem_autostart_hint">Some manufacturers (Xiaomi, Huawei, Oppo, Vivo, Samsung, OnePlus...) restrict background apps beyond stock Android. Allow autostart, or remove the app from sleep mode, on the next screen so Aube keeps running overnight.</string>
+
+    <!-- QR setup -->
+    <string name="qr_setup_scan_hint">Point at any barcode or QR code you already have — a book, packaging</string>
+    <string name="qr_setup_intro">To really get you up, the alarm only stops by scanning this QR code — impossible from bed.</string>
+    <string name="qr_setup_print_button">Print the Aube QR code</string>
+    <string name="qr_setup_active_default">This QR code is active — stick it far from your bed.</string>
+    <string name="qr_setup_default_hint">It\'s the same code on every install of Aube — scanning your own barcode instead makes it truly yours to defeat.</string>
+    <string name="qr_setup_active_custom">A custom QR code is active instead of this one.</string>
+    <string name="qr_setup_reset_default">Go back to the default Aube QR code</string>
+    <string name="qr_setup_use_other">Use a different QR code</string>
+
+    <!-- Routine settings -->
+    <string name="routine_intro">A reminder after waking up for anything you don\'t want to forget — add, edit, or delete freely</string>
+    <string name="routine_delay_label">Delay after waking up</string>
+    <string name="routine_add_button">Add a reminder</string>
+    <string name="routine_message_label">Message</string>
+    <string name="routine_message_placeholder">What you want the notification to say</string>
+
+    <!-- Why strict -->
+    <string name="why_strict_title">Why so strict?</string>
+    <string name="why_strict_intro">None of this is here to annoy you — every constraint has a specific reason.</string>
+    <string name="why_strict_point1_title">No snooze button</string>
+    <string name="why_strict_point1_body">Falling back asleep for a few minutes fragments your sleep and leaves you groggier at the next wake-up — you often feel more tired after snoozing than before.</string>
+    <string name="why_strict_point2_title">The same time every day</string>
+    <string name="why_strict_point2_body">An irregular wake-up time throws off your internal clock far more than slightly less sleep now and then. Regularity matters more than exact duration.</string>
+    <string name="why_strict_point3_title">Light that rises before the alarm</string>
+    <string name="why_strict_point3_body">Gradually rising light before the alarm prepares your body to wake up, using your eyes\' sensitivity to hold back melatonin before the alarm even sounds.</string>
+    <string name="why_strict_point4_title">A bit earlier if you\'re already in light sleep</string>
+    <string name="why_strict_point4_body">Waking up during a light sleep phase instead of deep sleep makes waking up far less brutal — hence the \"from X if in light sleep\" window.</string>
+    <string name="why_strict_point5_title">A QR code to scan, not a button</string>
+    <string name="why_strict_point5_body">The only real defense against the urge to fall back asleep is a gesture that requires you to actually get up and move — not something within reach in bed.</string>
+    <string name="why_strict_closing">Goal: an alarm that actually works, even on the days you don\'t feel like it.</string>
+
+    <!-- Onboarding: welcome -->
+    <string name="onboarding_welcome_headline">An alarm that follows your sleep science</string>
+    <string name="onboarding_welcome_subtitle">Not just a time that rings loudly.</string>
+    <string name="onboarding_feature_light_title">Gradual light</string>
+    <string name="onboarding_feature_light_desc">The screen simulates a sunrise before the alarm rings.</string>
+    <string name="onboarding_feature_sleep_title">Light sleep detected</string>
+    <string name="onboarding_feature_sleep_desc">Can ring a bit earlier if you\'re already waking up.</string>
+    <string name="onboarding_feature_qr_title">Impossible to ignore</string>
+    <string name="onboarding_feature_qr_desc">A QR code to scan to stop it, volume locked while it rings.</string>
+    <string name="onboarding_feature_routine_title">A routine afterward</string>
+    <string name="onboarding_feature_routine_desc">Water, light, breakfast reminders, at your own pace.</string>
+
+    <!-- Onboarding: wake time -->
+    <string name="onboarding_wake_headline">What time do you need to be up?</string>
+    <string name="onboarding_wake_subtitle">You can change everything later from the home screen.</string>
+
+    <!-- Onboarding: sleep duration -->
+    <string name="onboarding_sleep_headline">How much sleep do you want?</string>
+    <string name="onboarding_sleep_subtitle">Locks the alarm once you\'re within this window before wake time, so a half-asleep you can\'t quietly turn it off or push it back.</string>
+
+    <!-- Onboarding: QR code -->
+    <string name="onboarding_qr_headline">How you\'ll really get up</string>
+    <string name="onboarding_qr_subtitle">No \"I saw it\" button, no snooze: the alarm only stops by scanning a physical QR code — you need to get up to reach it.</string>
+    <string name="onboarding_qr_body">This QR code is already active, with nothing to set up. Print it now and stick it far from your bed — or choose a different QR code later in Settings.</string>
+    <string name="onboarding_qr_personalize_hint">This default code is the same on every install of Aube. For a ritual nothing but you can defeat, swap it for your own barcode later in Settings.</string>
+    <string name="onboarding_qr_print_now">Print now</string>
+
+    <!-- Onboarding: reliability -->
+    <string name="onboarding_reliability_headline">To make it really work tonight</string>
+    <string name="onboarding_reliability_subtitle">Android can silently kill a background alarm without this.</string>
+    <string name="onboarding_reliability_all_ok">Everything\'s in order.</string>
+    <string name="onboarding_reliability_continue_partial">Continue without allowing everything</string>
+
+    <!-- Alarm ringing screen -->
+    <string name="alarm_light_message">The day is slowly dawning…</string>
+    <string name="alarm_ringing_message">Time to get up</string>
+    <string name="alarm_already_awake_button">I\'m already awake</string>
+    <string name="alarm_mute_countdown">Sound muted — resuming in %1$s</string>
+    <string name="alarm_stop_button">Stop the alarm</string>
+    <string name="alarm_mute_button">Mute sound %1$s min</string>
+
+    <!-- QR dismiss -->
+    <string name="qr_dismiss_wrong_code">That\'s not the right QR code</string>
+    <string name="qr_dismiss_instruction">Scan your QR code to stop the alarm</string>
+    <string name="qr_dismiss_no_code_link">I don\'t have my QR code</string>
+    <string name="emergency_title">No QR code on hand?</string>
+    <string name="emergency_subtitle">Type it exactly, one character at a time. One mistake restarts with a new, longer string.</string>
+    <string name="emergency_error">Wrong character. Restarting with a new, longer string.</string>
+    <string name="emergency_back_to_scan">Back to scanning</string>
+
+    <!-- Camera -->
+    <string name="camera_permission_required">Camera permission required</string>
+    <string name="camera_permission_allow">Allow camera</string>
+
+    <!-- Notifications -->
+    <string name="notif_missed_title">Wake-up not confirmed</string>
+    <string name="notif_missed_text">The alarm stopped on its own without a scan — you might not have been there.</string>
+    <string name="notif_tracking_title">Aube is monitoring your sleep</string>
+    <string name="notif_tracking_text">A gentle wake-up planned between now and the latest time</string>
+    <string name="notif_exact_alarm_degraded_title">Alarm reliability reduced</string>
+    <string name="notif_exact_alarm_degraded_text">Exact-alarm permission was revoked, so tomorrow\'s alarm is no longer guaranteed to ring at the exact minute. Tap to fix it.</string>
+
+    <!-- Overlay -->
+    <string name="overlay_still_ringing_title">The alarm is still ringing</string>
+    <string name="overlay_still_ringing_subtitle">Scan your QR code to stop it.</string>
+    <string name="overlay_return_button">Back to the alarm</string>
+
+    <!-- Printable QR card -->
+    <string name="qr_card_subtitle">YOUR MORNING RITUAL</string>
+    <string name="qr_card_instruction">Scan this QR code every morning to stop the alarm.</string>
+    <string name="qr_card_tagline">Stick me far from the bed — where you have to get up to reach me.</string>
+    <string name="qr_card_print_job_title">Aube — dismiss QR code</string>
+
+    <!-- Default routine reminders (seeded once per install, then user-editable) -->
+    <string name="reminder_default_water">Your body is dehydrated after the night — it really helps alertness.</string>
+    <string name="reminder_default_light">A real window or the outdoors, just a few minutes: far more effective than a screen for your internal clock.</string>
+    <string name="reminder_default_breakfast">Last step of the morning routine.</string>
+</resources>
