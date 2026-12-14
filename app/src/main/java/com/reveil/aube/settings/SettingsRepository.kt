@@ -323,12 +323,10 @@ class SettingsRepository(
     }
 
     /**
-     * Set true the moment [com.reveil.aube.ringing.AlarmRingingService] starts, cleared only
-     * by a real dismiss. A reboot kills that service (and everything else) regardless of any
-     * in-app hardening — screen pinning, the overlay, none of it survives the OS actually
-     * restarting — so on its own a reboot would be the easiest possible bypass: hold the
-     * power button, and the next thing you see is "see you tomorrow." [BootReceiver] checks
-     * this flag and resumes ringing immediately instead, if it's still true after boot.
+     * Set true when [com.reveil.aube.ringing.AlarmRingingService] starts and cleared by a
+     * real dismiss or reboot recovery. The flag lets the app recognize stale ringing state
+     * after Android has killed the service; reboot recovery clears it and schedules only
+     * the next future occurrence rather than replaying a missed alarm.
      */
     suspend fun setAlarmRinging(active: Boolean) {
         // The one value here that must survive exactly the event most likely to destroy this
