@@ -48,9 +48,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 private const val TAG = "AubeAlarmActivity"
 
@@ -92,7 +89,6 @@ class AlarmActivity : ComponentActivity() {
 
         val dawnStart = intent.getLongExtra(EXTRA_DAWN_START_MILLIS, System.currentTimeMillis())
         val dawnEnd = intent.getLongExtra(EXTRA_DAWN_END_MILLIS, System.currentTimeMillis())
-        val resumedAfterReboot = intent.getBooleanExtra(EXTRA_RESUMED_AFTER_REBOOT, false)
 
         // Registers the window with the service right away (before anything else needs it)
         // so that if this Activity's task later gets closed from a recents/"active apps"
@@ -128,7 +124,6 @@ class AlarmActivity : ComponentActivity() {
                 AlarmScreen(
                     dawnStartMillis = dawnStart,
                     dawnEndMillis = dawnEnd,
-                    resumedAfterReboot = resumedAfterReboot,
                     settingsRepository = settingsRepository,
                     onSetBrightness = ::setScreenBrightness,
                     onStartSound = { uri, volume ->
@@ -143,7 +138,6 @@ class AlarmActivity : ComponentActivity() {
                         }
                     },
                     onVibrate = { sendRingingCommand(AlarmRingingService.ACTION_START_VIBRATION) },
-                    onStopSound = { sendRingingCommand(AlarmRingingService.ACTION_STOP_SOUND) },
                     onDismissed = ::handleDismissed
                 )
             }
@@ -285,19 +279,16 @@ class AlarmActivity : ComponentActivity() {
 
 private enum class Phase { LIGHT, RINGING }
 
-private const val MUTE_DURATION_SECONDS = 120
 
 @Composable
 private fun AlarmScreen(
     dawnStartMillis: Long,
     dawnEndMillis: Long,
-    resumedAfterReboot: Boolean,
     settingsRepository: SettingsRepository,
     onSetBrightness: (Float) -> Unit,
     onStartSound: (String?, Float) -> Unit,
     onSetVolume: (Float) -> Unit,
     onVibrate: () -> Unit,
-    onStopSound: () -> Unit,
     onDismissed: () -> Unit
 ) {
     var progress by remember { mutableStateOf(0f) }
@@ -309,18 +300,6 @@ private fun AlarmScreen(
     var musicUri by remember { mutableStateOf<String?>(null) }
     var vibrationEnabled by remember { mutableStateOf(true) }
     var showDismiss by remember { mutableStateOf(false) }
-    var currentTime by remember { mutableStateOf(LocalTime.now()) }
-
-    // The alarm can be muted exactly once, for two minutes, as a middle ground between
-    // "no snooze at all" (what you asked for originally) and being able to silence a
-    // sudden blast of sound for a moment. Once the countdown ends it rings again at full
-    // volume and stays on — muting is spent, only the QR scan stops it after that.
-    // A ring resumed after the device went down mid-ring gets no mute at all: a forced
-    // reboot (the one thing no software can block) already bought a minute of silence, and
-    // handing out two more on top of it would make rebooting the cheapest snooze there is.
-    var muteUsed by remember { mutableStateOf(resumedAfterReboot) }
-    var muteSecondsLeft by remember { mutableStateOf(0) }
-    var isMuting by remember { mutableStateOf(false) }
 
     // Without this, the system back gesture/button finishes the Activity directly —
     // bypassing onDismissed entirely — which stops the sound in onDestroy() with no code
@@ -350,14 +329,13 @@ private fun AlarmScreen(
             val now = System.currentTimeMillis()
             val elapsed = (now - dawnStartMillis).coerceAtLeast(0L)
             progress = (elapsed.toFloat() / span).coerceIn(0f, 1f)
-            currentTime = LocalTime.now()
             onSetBrightness(dawnScreenBrightness(progress))
             // Re-asserted every tick, not just set once — anything that manages to move the
             // alarm stream through a path our hardware-key block doesn't cover (the system's
             // own touch-based volume panel, a brief gap before this Activity has real input
             // focus) gets overwritten within a second, for as long as ringing lasts — not
             // only during the initial ramp.
-            if (!isMuting) onSetVolume(if (phase == Phase.LIGHT) dawnVolume(progress) else 1f)
+            onSetVolume(if (phase == Phase.LIGHT) dawnVolume(progress) else 1f)
             if (progress >= 1f && phase == Phase.LIGHT) {
                 phase = Phase.RINGING
                 // Sound is already at (or essentially at) full volume by construction —
@@ -366,37 +344,6 @@ private fun AlarmScreen(
                 if (vibrationEnabled) onVibrate()
             }
             delay(1_000L)
-        }
-    }
-
-    // Walking to wherever the code is printed, then scanning it, takes real time — and until
-    // now the only way to get quiet for that walk was to notice and tap the mute button
-    // *before* leaving the ringing screen. Opening the scan screen itself now spends the same
-    // one-time, two-minute budget automatically, so the trip to the code doesn't have to
-    // happen with the alarm still blaring. A no-op if it was already used (button or a
-    // previous scan-screen visit) — it only ever fires once, same as before.
-    LaunchedEffect(showDismiss) {
-        if (showDismiss && !muteUsed) {
-            muteUsed = true
-            isMuting = true
-            onStopSound()
-        }
-    }
-
-    LaunchedEffect(isMuting) {
-        if (isMuting) {
-            var remaining = MUTE_DURATION_SECONDS
-            muteSecondsLeft = remaining
-            while (remaining > 0) {
-                delay(1_000L)
-                remaining -= 1
-                muteSecondsLeft = remaining
-            }
-            // Resuming from an intentional mute is always the hard deadline's full volume —
-            // a gentle re-ramp would defeat the point of the mute ever ending.
-            onStartSound(musicUri, 1f)
-            if (vibrationEnabled) onVibrate()
-            isMuting = false
         }
     }
 
@@ -419,11 +366,6 @@ private fun AlarmScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = currentTime.format(DateTimeFormatter.ofPattern("HH:mm", Locale.US)),
-                    color = if (textIsDark) inkColor else Color.White,
-                    style = MaterialTheme.typography.headlineLarge
-                )
-                Text(
                     text = if (phase == Phase.LIGHT) stringResource(R.string.alarm_light_message) else stringResource(R.string.alarm_ringing_message),
                     color = if (textIsDark) inkColor else Color.White.copy(alpha = 0.85f),
                     textAlign = TextAlign.Center,
@@ -440,37 +382,13 @@ private fun AlarmScreen(
                     // else — being "already awake" doesn't get a shortcut.
                     Phase.LIGHT -> TextButton(onClick = { showDismiss = true }) {
                         Text(
-                            stringResource(R.string.alarm_already_awake_button),
+                            stringResource(R.string.alarm_stop_button),
                             color = if (textIsDark) inkColor else Color.White
                         )
                     }
                     Phase.RINGING -> {
-                        if (isMuting) {
-                            // Pre-formatted with Locale.US, then passed as a single %s — not
-                            // raw ints — so the mm:ss countdown stays Western digits in every
-                            // language instead of picking up native numerals in some locales.
-                            val countdown = String.format(Locale.US, "%d:%02d", muteSecondsLeft / 60, muteSecondsLeft % 60)
-                            Text(
-                                text = stringResource(R.string.alarm_mute_countdown, countdown),
-                                color = inkColor,
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier.padding(bottom = 16.dp)
-                            )
-                        }
                         TextButton(onClick = { showDismiss = true }) {
                             Text(stringResource(R.string.alarm_stop_button), color = inkColor)
-                        }
-                        if (!muteUsed) {
-                            TextButton(onClick = {
-                                muteUsed = true
-                                isMuting = true
-                                onStopSound()
-                            }) {
-                                Text(
-                                    stringResource(R.string.alarm_mute_button, (MUTE_DURATION_SECONDS / 60).toString()),
-                                    color = inkColor.copy(alpha = 0.7f)
-                                )
-                            }
                         }
                     }
                 }
