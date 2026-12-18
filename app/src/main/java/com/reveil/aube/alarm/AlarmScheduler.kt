@@ -10,13 +10,13 @@ import androidx.core.app.NotificationManagerCompat
 import com.reveil.aube.NotifChannels
 import com.reveil.aube.R
 import com.reveil.aube.kiosk.SleepLock
-import com.reveil.aube.tracking.SleepTrackingService
 import com.reveil.aube.permissions.PermissionsHelper
 import com.reveil.aube.settings.AlarmSettings
 import java.time.DayOfWeek
 import java.time.ZonedDateTime
 
-const val ACTION_START_TRACKING = "com.reveil.aube.action.START_TRACKING"
+const val ACTION_START_TRACKING = "com.reveil.aube.action.START_TRACKING" // Legacy action; retained for pending intents from older installs.
+const val ACTION_START_DAWN = "com.reveil.aube.action.START_DAWN"
 const val ACTION_FIRE_ALARM = "com.reveil.aube.action.FIRE_ALARM"
 const val EXTRA_WINDOW_EARLIEST_MILLIS = "extra_window_earliest_millis"
 const val EXTRA_WINDOW_LATEST_MILLIS = "extra_window_latest_millis"
@@ -26,11 +26,10 @@ const val SOURCE_SAFETY_NET = "safety_net"
 const val SOURCE_TRACKING_SERVICE = "tracking_service"
 
 /**
- * Computes the next wake window from [AlarmSettings] and schedules two exact alarms:
- * one to start [com.reveil.aube.tracking.SleepTrackingService] ahead of the window so it
- * has time to establish a movement baseline, and a hard safety-net alarm at the window's
- * latest minute that fires the ringer regardless of whether the tracking service ever
- * detected a confident light-sleep signal (it may have been killed, or never seen one).
+ * Computes the next wake window and schedules the dawn directly with AlarmManager.
+ * The dawn must not depend on accelerometer samples: the phone may be on a shelf and
+ * movement tracking may be disabled. A second exact alarm at the deadline is retained
+ * as a safety net if Android/OEM fails to deliver the dawn start.
  */
 class AlarmScheduler(private val context: Context) {
 
@@ -49,16 +48,16 @@ class AlarmScheduler(private val context: Context) {
         runCatching { SleepLock.ensure(context, settings) }
 
         val now = ZonedDateTime.now()
-        val (earliest, latest) = nextWindow(settings, now)
-        val trackingStart = earliest.minusMinutes(settings.trackingLeadMinutes.toLong())
-        stopTrackingIfWindowChanged(latest.toInstant().toEpochMilli())
-
+        val latest = nextWindow(settings, now).second
+        // The ramp begins exactly N minutes before the latest (hard) wake time.
+        // Schedule it independently of SleepTrackingService and any motion sensor.
+        context.stopService(Intent(context, com.reveil.aube.tracking.SleepTrackingService::class.java))
+        val dawnStart = latest.minusMinutes(settings.dawnDurationMinutes.toLong())
         setExact(
-            trackingStart.toInstant().toEpochMilli(),
-            trackingPendingIntent(
-                earliest.toInstant().toEpochMilli(),
-                latest.toInstant().toEpochMilli(),
-                settings.dawnDurationMinutes
+            maxOf(System.currentTimeMillis(), dawnStart.toInstant().toEpochMilli()),
+            dawnPendingIntent(
+                dawnStart.toInstant().toEpochMilli(),
+                latest.toInstant().toEpochMilli()
             )
         )
         setExact(
@@ -99,22 +98,10 @@ class AlarmScheduler(private val context: Context) {
 
     fun cancelAll() {
         alarmManager.cancel(trackingPendingIntent(0L, 0L, 0))
+        alarmManager.cancel(dawnPendingIntent(0L, 0L))
         alarmManager.cancel(safetyNetPendingIntent(0L))
+        context.stopService(Intent(context, com.reveil.aube.tracking.SleepTrackingService::class.java))
         runCatching { SleepLock.cancel(context) }
-    }
-
-    /**
-     * Cancelling the exact alarms doesn't touch a SleepTrackingService that one of them
-     * already started: it keeps sensing for its original window and launches the alarm
-     * inside it, whatever the schedule says now. So a running tracker whose deadline isn't
-     * the one being scheduled is stopped here; one that matches (the periodic watchdog
-     * re-affirming the same schedule mid-window) is left alone.
-     */
-    private fun stopTrackingIfWindowChanged(newLatestMillis: Long) {
-        val active = SleepTrackingService.activeWindowLatestMillis
-        if (active != 0L && active != newLatestMillis) {
-            context.stopService(Intent(context, SleepTrackingService::class.java))
-        }
     }
 
     /**
@@ -177,6 +164,18 @@ class AlarmScheduler(private val context: Context) {
             .setOnlyAlertOnce(true)
             .build()
         NotificationManagerCompat.from(context).notify(NOTIF_ID_EXACT_ALARM_DEGRADED, notification)
+    }
+
+    private fun dawnPendingIntent(dawnStartMillis: Long, latestMillis: Long): PendingIntent {
+        val intent = Intent(context, AlarmReceiver::class.java).apply {
+            action = ACTION_START_DAWN
+            putExtra(EXTRA_WINDOW_EARLIEST_MILLIS, dawnStartMillis)
+            putExtra(EXTRA_WINDOW_LATEST_MILLIS, latestMillis)
+        }
+        return PendingIntent.getBroadcast(
+            context, REQUEST_CODE_TRACKING, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
     }
 
     private fun trackingPendingIntent(earliestMillis: Long, latestMillis: Long, dawnDurationMinutes: Int): PendingIntent {

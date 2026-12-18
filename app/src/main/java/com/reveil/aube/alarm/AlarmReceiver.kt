@@ -14,6 +14,20 @@ import com.reveil.aube.tracking.SleepTrackingService
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
+            ACTION_START_DAWN -> {
+                val dawnStart = intent.getLongExtra(EXTRA_WINDOW_EARLIEST_MILLIS, System.currentTimeMillis())
+                val latest = intent.getLongExtra(EXTRA_WINDOW_LATEST_MILLIS, System.currentTimeMillis())
+                // Cancel the deadline safety-net and any legacy motion tracker before
+                // opening the single, scheduled dawn/ringing session.
+                AlarmScheduler(context.applicationContext).cancelAll()
+                val now = System.currentTimeMillis()
+                if (now >= latest) {
+                    launchAlarm(context.applicationContext, now, now, pulseStartMillis = latest)
+                } else {
+                    launchAlarm(context.applicationContext, dawnStart, latest, pulseStartMillis = latest)
+                }
+            }
+
             ACTION_START_TRACKING -> {
                 val earliest = intent.getLongExtra(EXTRA_WINDOW_EARLIEST_MILLIS, 0L)
                 val latest = intent.getLongExtra(EXTRA_WINDOW_LATEST_MILLIS, 0L)
@@ -45,7 +59,7 @@ class AlarmReceiver : BroadcastReceiver() {
                 // never have been started, may have been killed overnight, or may simply
                 // never have seen a confident light-sleep signal before the deadline. No time
                 // left for a dawn ramp at this point, so it rings immediately.
-                context.stopService(Intent(context, SleepTrackingService::class.java))
+                AlarmScheduler(context.applicationContext).cancelAll()
                 val now = System.currentTimeMillis()
                 launchAlarm(context, dawnStartMillis = now, dawnEndMillis = now)
             }

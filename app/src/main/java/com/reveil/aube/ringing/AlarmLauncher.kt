@@ -36,6 +36,10 @@ const val EXTRA_PULSE_START_MILLIS = "extra_pulse_start_millis"
  * job, and it waits for the system to actually be ready rather than forcing the window now.
  */
 fun launchAlarm(context: Context, dawnStartMillis: Long, dawnEndMillis: Long, directLaunch: Boolean = true, stage: Int = 1, pulseStartMillis: Long = dawnEndMillis) {
+    // A deliberately scheduled new alarm (including repeat stages) starts a fresh lifecycle.
+    // Do not clear this flag in Service.onCreate(): a service recreated by a queued command
+    // during QR-dismiss teardown must not lose the just-recorded dismiss request.
+    AlarmRingingService.dismissRequested = false
     val fullScreenIntent = Intent(context, AlarmActivity::class.java).apply {
         flags = Intent.FLAG_ACTIVITY_NEW_TASK or
             Intent.FLAG_ACTIVITY_NO_USER_ACTION or

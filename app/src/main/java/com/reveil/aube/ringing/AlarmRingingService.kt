@@ -91,10 +91,9 @@ class AlarmRingingService : Service() {
     override fun onCreate() {
         super.onCreate()
         isActive = true
-        // A fresh instance is a fresh ring, even if the companion flag was left true by a
-        // previous cycle in this same process (e.g. a ring that ended via autoStopUnresolved
-        // without a real dismiss) — see `dismissRequested`'s doc.
-        dismissRequested = false
+        // dismissRequested is reset only by launchAlarm(), when a genuinely new scheduled
+        // stage begins. Resetting it here races QR teardown: a late service recreation could
+        // otherwise erase the guard before onTaskRemoved observes the successful scan.
         startForegroundNotification()
         // Marks the alarm as "ringing, not yet dismissed" — see setAlarmRinging's doc for why
         // this is what lets a reboot get caught instead of quietly ending everything.
