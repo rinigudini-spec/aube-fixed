@@ -186,7 +186,7 @@
     <string name="alarm_ringing_message">Пора вставать</string>
     <string name="alarm_mute_countdown">Звук выключен — возобновится через %1$s</string>
     <string name="alarm_already_awake_button">Я уже проснулся</string>
-    <string name="alarm_stop_button">Остановить будильник</string>
+    <string name="alarm_stop_button">Отключить будильник</string>
     <string name="alarm_mute_button">Выключить звук на %1$s мин</string>
 
     <!-- QR dismiss -->
@@ -223,4 +223,11 @@
     <string name="reminder_default_water">После ночи ваш организм обезвожен — это действительно помогает бодрости.</string>
     <string name="reminder_default_light">Настоящее окно или улица, всего несколько минут: гораздо эффективнее экрана для ваших внутренних часов.</string>
     <string name="reminder_default_breakfast">Последний шаг утреннего ритуала.</string>
+
+    <!-- Repeated wake-up stages -->
+    <string name="settings_second_music_title">Звук второго и третьего пробуждений</string>
+    <string name="settings_second_music_none">Отдельный звук не выбран — будет использоваться первый</string>
+    <string name="settings_second_music_selected">Отдельный звук выбран</string>
+    <string name="settings_second_music_choose">Добавить второй звук</string>
+    <string name="settings_second_volume">Громкость второго и третьего пробуждений: %s%%</string>
 </resources>

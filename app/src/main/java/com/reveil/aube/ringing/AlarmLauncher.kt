@@ -14,6 +14,8 @@ const val EXTRA_DAWN_START_MILLIS = "extra_dawn_start_millis"
 const val EXTRA_DAWN_END_MILLIS = "extra_dawn_end_millis"
 /** Set when a ring is being resumed after the device went down mid-ring — see [resumeAlarmAfterBoot]. */
 const val EXTRA_RESUMED_AFTER_REBOOT = "extra_resumed_after_reboot"
+const val EXTRA_ALARM_STAGE = "extra_alarm_stage"
+const val EXTRA_PULSE_START_MILLIS = "extra_pulse_start_millis"
 
 /**
  * Wakes the device and shows [AlarmActivity]. Uses both a full-screen-intent notification
@@ -33,7 +35,7 @@ const val EXTRA_RESUMED_AFTER_REBOOT = "extra_resumed_after_reboot"
  * race: it's the OS's own documented mechanism for this exact "reach the lock screen safely"
  * job, and it waits for the system to actually be ready rather than forcing the window now.
  */
-fun launchAlarm(context: Context, dawnStartMillis: Long, dawnEndMillis: Long, directLaunch: Boolean = true) {
+fun launchAlarm(context: Context, dawnStartMillis: Long, dawnEndMillis: Long, directLaunch: Boolean = true, stage: Int = 1, pulseStartMillis: Long = dawnEndMillis) {
     val fullScreenIntent = Intent(context, AlarmActivity::class.java).apply {
         flags = Intent.FLAG_ACTIVITY_NEW_TASK or
             Intent.FLAG_ACTIVITY_NO_USER_ACTION or
@@ -41,6 +43,8 @@ fun launchAlarm(context: Context, dawnStartMillis: Long, dawnEndMillis: Long, di
             Intent.FLAG_ACTIVITY_SINGLE_TOP
         putExtra(EXTRA_DAWN_START_MILLIS, dawnStartMillis)
         putExtra(EXTRA_DAWN_END_MILLIS, dawnEndMillis)
+        putExtra(EXTRA_ALARM_STAGE, stage.coerceIn(1, 3))
+        putExtra(EXTRA_PULSE_START_MILLIS, pulseStartMillis)
     }
     val fullScreenPendingIntent = PendingIntent.getActivity(
         context, 0, fullScreenIntent,

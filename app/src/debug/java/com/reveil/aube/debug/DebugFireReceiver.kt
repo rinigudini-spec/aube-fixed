@@ -63,7 +63,10 @@ class DebugFireReceiver : BroadcastReceiver() {
                 if (AlarmRingingService.isActive) {
                     AlarmRingingService.dismissRequested = true
                     app.startService(
-                        Intent(app, AlarmRingingService::class.java).apply { action = AlarmRingingService.ACTION_DISMISS }
+                        Intent(app, AlarmRingingService::class.java).apply {
+                            action = AlarmRingingService.ACTION_DISMISS
+                            putExtra(AlarmRingingService.EXTRA_ALARM_STAGE, 3)
+                        }
                     )
                 }
             }

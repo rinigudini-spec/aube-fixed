@@ -154,7 +154,7 @@ class SleepTrackingService : Service(), SensorEventListener {
     private fun beginDawnSequence(startMillis: Long, endMillis: Long) {
         decided = true
         AlarmScheduler(applicationContext).cancelAll()
-        launchAlarm(applicationContext, startMillis, endMillis)
+        launchAlarm(applicationContext, startMillis, endMillis, pulseStartMillis = windowLatestMillis)
         stopSelf()
     }
 

@@ -232,4 +232,11 @@
     <string name="reminder_default_water">Your body is dehydrated after the night — it really helps alertness.</string>
     <string name="reminder_default_light">A real window or the outdoors, just a few minutes: far more effective than a screen for your internal clock.</string>
     <string name="reminder_default_breakfast">Last step of the morning routine.</string>
+
+    <!-- Repeated wake-up stages -->
+    <string name="settings_second_music_title">Second and third wake-up sound</string>
+    <string name="settings_second_music_none">No separate sound selected — the first sound will be used</string>
+    <string name="settings_second_music_selected">A separate sound is selected</string>
+    <string name="settings_second_music_choose">Add second sound</string>
+    <string name="settings_second_volume">Volume for second and third wake-ups: %s%%</string>
 </resources>

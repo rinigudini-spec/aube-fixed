@@ -20,9 +20,11 @@ import androidx.core.content.ContextCompat
 import com.reveil.aube.NotifChannels
 import com.reveil.aube.R
 import com.reveil.aube.alarm.AlarmScheduler
+import com.reveil.aube.alarm.scheduleRepeatAlarm
 import com.reveil.aube.kiosk.SleepLock
 import com.reveil.aube.settings.LocaleHelper
 import com.reveil.aube.settings.SettingsRepository
+import com.reveil.aube.routine.PostWakeReminderScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -53,6 +55,9 @@ class AlarmRingingService : Service() {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private var dawnStartMillis = 0L
     private var dawnEndMillis = 0L
+    private var pulseStartMillis = 0L
+    private var currentStage = 1
+    private var repeatVolume = 1f
     private var wakeLock: PowerManager.WakeLock? = null
     private var lastMusicUri: String? = null
     private var vibrationWasRequested = false
@@ -136,7 +141,7 @@ class AlarmRingingService : Service() {
                 // stream used to sit at whatever its last tick set — confirmed on a real
                 // device, a whole morning at the ramp's starting volume, 1/15. Same curve as
                 // the activity's, so the two never disagree; a no-op while muted (no player).
-                if (pulseSoundOn) soundPlayer.setVolume(dawnVolume(dawnProgress(now)))
+                if (pulseSoundOn) soundPlayer.setVolume(if (currentStage >= 2) repeatVolume else dawnVolume(dawnProgress(now)))
                 val elapsed = now - end
                 if (elapsed < 0L) continue // still in the dawn ramp, not ringing yet
 
@@ -149,7 +154,7 @@ class AlarmRingingService : Service() {
                 val cyclePos = (elapsed - CONTINUOUS_RING_MS) % (PULSE_ON_MS + PULSE_OFF_MS)
                 val shouldSound = cyclePos < PULSE_ON_MS
                 if (shouldSound && !pulseSoundOn) {
-                    soundPlayer.start(lastMusicUri, 1f)
+                    soundPlayer.start(lastMusicUri, if (currentStage >= 2) repeatVolume else 1f)
                     if (vibrationWasRequested) alarmVibrator.start()
                     pulseSoundOn = true
                 } else if (!shouldSound && pulseSoundOn) {
@@ -182,6 +187,7 @@ class AlarmRingingService : Service() {
         scope.launch {
             val settingsRepository = SettingsRepository(applicationContext)
             val settings = settingsRepository.settings.first()
+            settingsRepository.clearRepeatState()
             settingsRepository.setAlarmRinging(false)
             settingsRepository.setLastHandledDate(LocalDate.now())
             AlarmScheduler(applicationContext).scheduleNext(settings)
@@ -229,6 +235,12 @@ class AlarmRingingService : Service() {
             dawnStartMillis = intent.getLongExtra(EXTRA_DAWN_START_MILLIS, dawnStartMillis)
             dawnEndMillis = intent.getLongExtra(EXTRA_DAWN_END_MILLIS, dawnEndMillis)
         }
+        if (intent != null && intent.hasExtra(EXTRA_ALARM_STAGE)) {
+            currentStage = intent.getIntExtra(EXTRA_ALARM_STAGE, 1).coerceIn(1, 3)
+        }
+        if (intent != null && intent.hasExtra(EXTRA_PULSE_START_MILLIS)) {
+            pulseStartMillis = intent.getLongExtra(EXTRA_PULSE_START_MILLIS, dawnEndMillis)
+        }
 
         // START_STICKY (below) means a process kill mid-ring — this service getting killed
         // for memory, not the whole device rebooting — brings the service back with a null
@@ -244,10 +256,11 @@ class AlarmRingingService : Service() {
         // recovering means exactly what BootReceiver already does for a reboot mid-ring:
         // relaunch the alarm from scratch instead of leaving it stuck.
         if (dawnEndMillis <= 0L && intent == null) {
-            val now = System.currentTimeMillis()
-            dawnStartMillis = now
-            dawnEndMillis = now
-            launchAlarm(applicationContext, now, now)
+            scope.launch {
+                val settings = SettingsRepository(applicationContext).settings.first()
+                val now = System.currentTimeMillis()
+                launchAlarm(applicationContext, now, now, stage = settings.repeatStage.coerceIn(1, 3))
+            }
             return START_STICKY
         }
         // An explicit command reaching an instance that never learned a window. AlarmActivity
@@ -278,7 +291,8 @@ class AlarmRingingService : Service() {
         when (intent?.action) {
             ACTION_START_SOUND -> {
                 lastMusicUri = intent.getStringExtra(EXTRA_URI)
-                soundPlayer.start(lastMusicUri, intent.getFloatExtra(EXTRA_VOLUME, 1f))
+                repeatVolume = intent.getFloatExtra(EXTRA_VOLUME, 1f).coerceIn(0.01f, 1f)
+                soundPlayer.start(lastMusicUri, repeatVolume)
             }
             ACTION_RESUME_AFTER_BOOT -> {
                 lastMusicUri = intent.getStringExtra(EXTRA_URI)
@@ -306,7 +320,7 @@ class AlarmRingingService : Service() {
             }
             ACTION_ACTIVITY_HIDDEN -> {
                 activityVisible = false
-                overlay.show(dawnStartMillis, dawnEndMillis)
+                overlay.show(dawnStartMillis, dawnEndMillis, currentStage, pulseStartMillis)
             }
             // AlarmActivity is finishing without a dismiss having been sent — the OS cleared
             // its task (LockTaskController.clearLockedTask → performClearTask when the
@@ -325,45 +339,32 @@ class AlarmRingingService : Service() {
             // AlarmActivity.handleDismissed().
             ACTION_DISMISS -> {
                 dismissed = true
+                val dismissedStage = (if (intent?.hasExtra(EXTRA_ALARM_STAGE) == true) intent.getIntExtra(EXTRA_ALARM_STAGE, 3) else 3).coerceIn(1, 3)
                 soundPlayer.stop()
                 alarmVibrator.stop()
                 overlay.hide()
                 notifyRingEnded()
-                // AlarmActivity normally clears this itself, but not every dismiss comes from
-                // it (debug STOP hook) — and a leftover "Time to get up" whose full-screen
-                // intent starts a brand-new ring when tapped is not a harmless leftover.
                 dismissAlarmNotification(applicationContext)
-                // Cancelled here, synchronously, rather than left to AlarmActivity's
-                // lifecycleScope coroutine: that scope dies the moment the activity reaches
-                // DESTROYED, which finish() (called right after this) can trigger before the
-                // coroutine gets to AlarmScheduler.scheduleNext(). If that races and loses,
-                // today's now-stale safety-net alarm (AlarmReceiver.ACTION_FIRE_ALARM, which
-                // fires unconditionally with no "already dismissed" check of its own) is still
-                // sitting in AlarmManager and goes off later — a second, un-swipeable "Time to
-                // get up" notification with no dismiss screen anyone asked for. A Service's
-                // onStartCommand isn't tied to that lifecycle, so this cancellation always
-                // completes.
+                // Persist the next stage before scheduling it, so a reboot during the
+                // five-minute gap can restore the pending repeat from BootReceiver.
                 AlarmScheduler(applicationContext).cancelAll()
-                // Same reasoning as the cancellation above: this used to be set only from
-                // AlarmActivity's lifecycleScope, which can die before it runs, and left stuck
-                // true it doesn't just risk one bad reboot — BootReceiver treats it as "a ring
-                // is still in progress" forever, with nothing else ever going to clear it.
-                //
-                // This used to be `runBlocking` on this same (main) thread so the write was
-                // guaranteed to land before the service could die. That's what caused a real,
-                // on-device ANR: right after boot, with storage under heavy contention from
-                // every other app also starting, the DataStore commit stalled long enough to
-                // trip Android's "executing service" timeout — confirmed via `adb logcat`
-                // ("Timeout executing service" / "ANR in ... AlarmRingingService"), after which
-                // MIUI killed the process mid-dismiss. The kill happened before stopSelf() ever
-                // ran, so START_STICKY resurrected the service with a null Intent — landing
-                // straight in the dawnEndMillis<=0L recovery branch above, which relaunched the
-                // alarm from scratch: a "restart right after I dismissed it" loop, not a bug in
-                // that branch itself. The write still has to land before the service is allowed
-                // to stop — stopSelf() below only runs once it has — it just no longer blocks
-                // the thread the OS is timing.
                 scope.launch {
-                    SettingsRepository(applicationContext).setAlarmRinging(false)
+                    val repository = SettingsRepository(applicationContext)
+                    ringingFlagJob?.join()
+                    if (dismissedStage < 3) {
+                        val nextStage = dismissedStage + 1
+                        val at = System.currentTimeMillis() + REPEAT_DELAY_MS
+                        repository.setRepeatState(nextStage, at)
+                        repository.setAlarmRinging(true)
+                        scheduleRepeatAlarm(applicationContext, nextStage, at)
+                    } else {
+                        repository.clearRepeatState()
+                        repository.setAlarmRinging(false)
+                        repository.setLastHandledDate(LocalDate.now())
+                        val settings = repository.settings.first()
+                        PostWakeReminderScheduler(applicationContext).scheduleRoutine(settings.reminders)
+                        AlarmScheduler(applicationContext).scheduleNext(settings)
+                    }
                     withContext(Dispatchers.Main) {
                         stopForeground(STOP_FOREGROUND_REMOVE)
                         stopSelf()
@@ -452,7 +453,7 @@ class AlarmRingingService : Service() {
         } catch (e: Exception) {
             Log.w(TAG, "alarm screen relaunch refused", e)
         }
-        overlay.show(dawnStartMillis, dawnEndMillis)
+        overlay.show(dawnStartMillis, dawnEndMillis, currentStage, pulseStartMillis)
     }
 
     override fun onDestroy() {
@@ -542,5 +543,8 @@ class AlarmRingingService : Service() {
         const val ACTION_DISMISS = "com.reveil.aube.action.DISMISS"
         const val EXTRA_URI = "extra_uri"
         const val EXTRA_VOLUME = "extra_volume"
+        const val EXTRA_ALARM_STAGE = "extra_alarm_stage"
+        const val EXTRA_PULSE_START_MILLIS = "extra_pulse_start_millis"
+        private const val REPEAT_DELAY_MS = 5 * 60 * 1000L
     }
 }

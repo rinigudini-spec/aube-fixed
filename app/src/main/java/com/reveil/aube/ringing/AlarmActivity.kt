@@ -31,23 +31,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.lifecycleScope
 import com.reveil.aube.R
-import com.reveil.aube.alarm.AlarmScheduler
 import com.reveil.aube.kiosk.KioskPolicy
 import com.reveil.aube.kiosk.exitLockTaskAndFinish
 import com.reveil.aube.qr.DEFAULT_QR_PAYLOAD
-import com.reveil.aube.routine.PostWakeReminderScheduler
 import com.reveil.aube.settings.LocaleHelper
 import com.reveil.aube.settings.SettingsRepository
 import com.reveil.aube.ui.theme.AubeTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import java.time.LocalDate
 
 private const val TAG = "AubeAlarmActivity"
 
@@ -89,6 +83,8 @@ class AlarmActivity : ComponentActivity() {
 
         val dawnStart = intent.getLongExtra(EXTRA_DAWN_START_MILLIS, System.currentTimeMillis())
         val dawnEnd = intent.getLongExtra(EXTRA_DAWN_END_MILLIS, System.currentTimeMillis())
+        val alarmStage = intent.getIntExtra(EXTRA_ALARM_STAGE, 1).coerceIn(1, 3)
+        val pulseStart = intent.getLongExtra(EXTRA_PULSE_START_MILLIS, dawnEnd)
 
         // Registers the window with the service right away (before anything else needs it)
         // so that if this Activity's task later gets closed from a recents/"active apps"
@@ -96,6 +92,8 @@ class AlarmActivity : ComponentActivity() {
         sendRingingCommand(null) {
             putExtra(EXTRA_DAWN_START_MILLIS, dawnStart)
             putExtra(EXTRA_DAWN_END_MILLIS, dawnEnd)
+            putExtra(AlarmRingingService.EXTRA_ALARM_STAGE, alarmStage)
+            putExtra(AlarmRingingService.EXTRA_PULSE_START_MILLIS, pulseStart)
         }
 
         // Screen pinning. Two very different strengths depending on how the app is installed:
@@ -124,6 +122,8 @@ class AlarmActivity : ComponentActivity() {
                 AlarmScreen(
                     dawnStartMillis = dawnStart,
                     dawnEndMillis = dawnEnd,
+                    alarmStage = alarmStage,
+                    pulseStartMillis = pulseStart,
                     settingsRepository = settingsRepository,
                     onSetBrightness = ::setScreenBrightness,
                     onStartSound = { uri, volume ->
@@ -138,7 +138,7 @@ class AlarmActivity : ComponentActivity() {
                         }
                     },
                     onVibrate = { sendRingingCommand(AlarmRingingService.ACTION_START_VIBRATION) },
-                    onDismissed = ::handleDismissed
+                    onDismissed = { handleDismissed(alarmStage) }
                 )
             }
         }
@@ -229,33 +229,13 @@ class AlarmActivity : ComponentActivity() {
         window.attributes = window.attributes.apply { screenBrightness = value }
     }
 
-    private fun handleDismissed() {
-        // Set first, synchronously, before anything else here — including finish() below.
-        // finish() tears down this singleInstance/excludeFromRecents activity's own sole
-        // task, which triggers AlarmRingingService.onTaskRemoved(); that used to race the
-        // ACTION_DISMISS command sent just below (delivered asynchronously, via
-        // startForegroundService) and sometimes win, relaunching a brand-new ring right after
-        // this legitimate one — confirmed on a real device via logcat. A plain static write is
-        // visible to onTaskRemoved the instant it runs, with no intent round-trip to lose the
-        // race against. Deliberately a separate flag from the service's own instance-level
-        // `dismissed` — see onTaskRemoved's doc for why reusing that one silenced the real
-        // dismiss command instead of just the stale ones it was meant to guard against.
+    private fun handleDismissed(stage: Int) {
         AlarmRingingService.dismissRequested = true
-        // The one legitimate way the service ever stops ringing — see
-        // AlarmRingingService.ACTION_DISMISS. This Activity finishing, by any other route,
-        // must not be able to do this.
-        sendRingingCommand(AlarmRingingService.ACTION_DISMISS)
+        sendRingingCommand(AlarmRingingService.ACTION_DISMISS) {
+            putExtra(AlarmRingingService.EXTRA_ALARM_STAGE, stage)
+        }
         dismissSent = true
         dismissAlarmNotification(applicationContext)
-        lifecycleScope.launch {
-            // Clears the flag BootReceiver checks — a reboot from here on is a normal
-            // reboot again, not a way to make the alarm quietly disappear.
-            settingsRepository.setAlarmRinging(false)
-            settingsRepository.setLastHandledDate(LocalDate.now())
-            val settings = settingsRepository.settings.first()
-            PostWakeReminderScheduler(applicationContext).scheduleRoutine(settings.reminders)
-            AlarmScheduler(applicationContext).scheduleNext(settings)
-        }
         exitLockTaskAndFinish()
     }
 
@@ -280,10 +260,19 @@ class AlarmActivity : ComponentActivity() {
 private enum class Phase { LIGHT, RINGING }
 
 
+private fun pulseScreenBrightness(elapsedMillis: Long): Float {
+    val cycle = ((elapsedMillis.coerceAtLeast(0L) % 10_000L).toFloat() / 5_000f)
+    val fraction = if (cycle <= 1f) cycle else cycle - 1f
+    val eased = fraction * fraction * (3f - 2f * fraction)
+    return if (cycle <= 1f) 1f - 0.5f * eased else 0.5f + 0.5f * eased
+}
+
 @Composable
 private fun AlarmScreen(
     dawnStartMillis: Long,
     dawnEndMillis: Long,
+    alarmStage: Int,
+    pulseStartMillis: Long,
     settingsRepository: SettingsRepository,
     onSetBrightness: (Float) -> Unit,
     onStartSound: (String?, Float) -> Unit,
@@ -292,13 +281,14 @@ private fun AlarmScreen(
     onDismissed: () -> Unit
 ) {
     var progress by remember { mutableStateOf(0f) }
-    var phase by remember { mutableStateOf(if (dawnEndMillis <= dawnStartMillis) Phase.RINGING else Phase.LIGHT) }
+    var phase by remember { mutableStateOf(if (alarmStage >= 2 || dawnEndMillis <= dawnStartMillis) Phase.RINGING else Phase.LIGHT) }
     // Starts as the guaranteed floor value (never null/blank) so a fast tap into the dismiss
     // screen — before the settings read below finishes — can never land on an "unconfigured"
     // state; it only ever gets replaced by the user's own custom code once that read lands.
     var qrPayload by remember { mutableStateOf(DEFAULT_QR_PAYLOAD) }
     var musicUri by remember { mutableStateOf<String?>(null) }
     var vibrationEnabled by remember { mutableStateOf(true) }
+    var repeatVolume by remember { mutableStateOf(1f) }
     var showDismiss by remember { mutableStateOf(false) }
 
     // Without this, the system back gesture/button finishes the Activity directly —
@@ -309,33 +299,39 @@ private fun AlarmScreen(
     LaunchedEffect(Unit) {
         val settings = settingsRepository.settings.first()
         qrPayload = settings.effectiveQrPayload
-        musicUri = settings.musicUri
+        musicUri = if (alarmStage >= 2) settings.secondMusicUri ?: settings.musicUri else settings.musicUri
+        repeatVolume = settings.repeatVolumePercent / 100f
         vibrationEnabled = settings.vibrationEnabled
-        if (phase == Phase.RINGING) {
-            // Safety-net path: there was no time left for a gentle build-up, so there's
-            // nothing gentle to do — start at full volume (and vibration) immediately.
+        if (alarmStage >= 2) {
+            onStartSound(musicUri, repeatVolume)
+            if (vibrationEnabled) onVibrate()
+        } else if (phase == Phase.RINGING) {
             onStartSound(musicUri, 1f)
             if (vibrationEnabled) onVibrate()
         } else {
-            // Sound rides the same earliest→latest window as the light from the very start
-            // — barely audible now, climbing every tick below as `progress` advances.
             onStartSound(musicUri, dawnVolume(0f))
         }
     }
 
-    LaunchedEffect(dawnStartMillis, dawnEndMillis) {
+    LaunchedEffect(dawnStartMillis, dawnEndMillis, pulseStartMillis) {
+        var lastVolumeUpdate = 0L
         val span = (dawnEndMillis - dawnStartMillis).coerceAtLeast(1L)
         while (true) {
             val now = System.currentTimeMillis()
             val elapsed = (now - dawnStartMillis).coerceAtLeast(0L)
             progress = (elapsed.toFloat() / span).coerceIn(0f, 1f)
-            onSetBrightness(dawnScreenBrightness(progress))
+            val brightness = if (now >= pulseStartMillis) pulseScreenBrightness(now - pulseStartMillis)
+                else dawnScreenBrightness(progress)
+            onSetBrightness(brightness)
             // Re-asserted every tick, not just set once — anything that manages to move the
             // alarm stream through a path our hardware-key block doesn't cover (the system's
             // own touch-based volume panel, a brief gap before this Activity has real input
             // focus) gets overwritten within a second, for as long as ringing lasts — not
             // only during the initial ramp.
-            onSetVolume(if (phase == Phase.LIGHT) dawnVolume(progress) else 1f)
+            if (now - lastVolumeUpdate >= 1_000L) {
+                onSetVolume(if (alarmStage >= 2) repeatVolume else if (phase == Phase.LIGHT) dawnVolume(progress) else 1f)
+                lastVolumeUpdate = now
+            }
             if (progress >= 1f && phase == Phase.LIGHT) {
                 phase = Phase.RINGING
                 // Sound is already at (or essentially at) full volume by construction —
@@ -343,7 +339,7 @@ private fun AlarmScreen(
                 // vibration, needs to start here. Restarting the player would just cut it.
                 if (vibrationEnabled) onVibrate()
             }
-            delay(1_000L)
+            delay(50L)
         }
     }
 
@@ -365,32 +361,11 @@ private fun AlarmScreen(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
-                    text = if (phase == Phase.LIGHT) stringResource(R.string.alarm_light_message) else stringResource(R.string.alarm_ringing_message),
-                    color = if (textIsDark) inkColor else Color.White.copy(alpha = 0.85f),
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(top = 8.dp, bottom = 40.dp)
-                )
-
-                when (phase) {
-                    // Dismissing here used to skip the scan entirely — a single low-effort
-                    // tap, reachable the instant the dawn ramp starts, that cancelled the
-                    // whole alarm (including the RINGING phase that would follow) with no
-                    // forcing function at all. Exactly the escape hatch this whole mechanism
-                    // exists to close, so it now goes through the same scan as everything
-                    // else — being "already awake" doesn't get a shortcut.
-                    Phase.LIGHT -> TextButton(onClick = { showDismiss = true }) {
-                        Text(
-                            stringResource(R.string.alarm_stop_button),
-                            color = if (textIsDark) inkColor else Color.White
-                        )
-                    }
-                    Phase.RINGING -> {
-                        TextButton(onClick = { showDismiss = true }) {
-                            Text(stringResource(R.string.alarm_stop_button), color = inkColor)
-                        }
-                    }
+                TextButton(onClick = { showDismiss = true }) {
+                    Text(
+                        stringResource(R.string.alarm_stop_button),
+                        color = if (textIsDark) inkColor else Color.White
+                    )
                 }
             }
         }

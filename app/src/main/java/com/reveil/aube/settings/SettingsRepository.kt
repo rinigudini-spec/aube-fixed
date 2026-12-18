@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.emptyPreferences
@@ -104,7 +105,11 @@ data class AlarmSettings(
      * a chirp in the stretch where you're actually drifting off is exactly the disturbance
      * this app exists to avoid. So the person picks the moment, once, while awake.
      */
-    val chargeReminderMinute: Int?
+    val chargeReminderMinute: Int?,
+    val secondMusicUri: String? = null,
+    val repeatVolumePercent: Int = 100,
+    val repeatStage: Int = 1,
+    val repeatAtMillis: Long = 0L
 ) {
     fun windowFor(dayOfWeekIsWeekend: Boolean): WakeWindow =
         if (dayOfWeekIsWeekend && useSeparateWeekend) weekendWindow else weekdayWindow
@@ -129,6 +134,10 @@ private val KEY_DAWN_MINUTES = intPreferencesKey("dawn_minutes")
 private val KEY_LEAD_MINUTES = intPreferencesKey("lead_minutes")
 private val KEY_QR_PAYLOAD = stringPreferencesKey("qr_payload")
 private val KEY_MUSIC_URI = stringPreferencesKey("music_uri")
+private val KEY_SECOND_MUSIC_URI = stringPreferencesKey("second_music_uri")
+private val KEY_REPEAT_VOLUME_PERCENT = intPreferencesKey("repeat_volume_percent")
+private val KEY_REPEAT_STAGE = intPreferencesKey("repeat_stage")
+private val KEY_REPEAT_AT_MILLIS = longPreferencesKey("repeat_at_millis")
 private val KEY_LAST_HANDLED_DATE = stringPreferencesKey("last_handled_date")
 private val KEY_VIBRATION_ENABLED = booleanPreferencesKey("vibration_enabled")
 private val KEY_REMINDERS = stringPreferencesKey("reminders_v2")
@@ -225,6 +234,10 @@ class SettingsRepository(
             trackingLeadMinutes = prefs[KEY_LEAD_MINUTES] ?: 30,
             qrPayload = prefs[KEY_QR_PAYLOAD],
             musicUri = prefs[KEY_MUSIC_URI],
+            secondMusicUri = prefs[KEY_SECOND_MUSIC_URI],
+            repeatVolumePercent = (prefs[KEY_REPEAT_VOLUME_PERCENT] ?: 100).coerceIn(1, 100),
+            repeatStage = (prefs[KEY_REPEAT_STAGE] ?: 1).coerceIn(1, 3),
+            repeatAtMillis = prefs[KEY_REPEAT_AT_MILLIS] ?: 0L,
             vibrationEnabled = prefs[KEY_VIBRATION_ENABLED] ?: true,
             lastHandledDate = prefs[KEY_LAST_HANDLED_DATE]?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
             reminders = decodeReminders(prefs[KEY_REMINDERS], context),
@@ -279,6 +292,31 @@ class SettingsRepository(
     suspend fun setMusicUri(uri: String?) {
         dataStore.edit {
             if (uri == null) it.remove(KEY_MUSIC_URI) else it[KEY_MUSIC_URI] = uri
+        }
+    }
+
+    suspend fun setSecondMusicUri(uri: String?) {
+        dataStore.edit {
+            if (uri == null) it.remove(KEY_SECOND_MUSIC_URI) else it[KEY_SECOND_MUSIC_URI] = uri
+        }
+    }
+
+    suspend fun setRepeatVolumePercent(percent: Int) {
+        dataStore.edit { it[KEY_REPEAT_VOLUME_PERCENT] = percent.coerceIn(1, 100) }
+    }
+
+    /** Persist the next repeat stage before scheduling it, so boot recovery can restore it. */
+    suspend fun setRepeatState(stage: Int, atMillis: Long) {
+        dataStore.edit {
+            it[KEY_REPEAT_STAGE] = stage.coerceIn(2, 3)
+            it[KEY_REPEAT_AT_MILLIS] = atMillis.coerceAtLeast(0L)
+        }
+    }
+
+    suspend fun clearRepeatState() {
+        dataStore.edit {
+            it[KEY_REPEAT_STAGE] = 1
+            it[KEY_REPEAT_AT_MILLIS] = 0L
         }
     }
 

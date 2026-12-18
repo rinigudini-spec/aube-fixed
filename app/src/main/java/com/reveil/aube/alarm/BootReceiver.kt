@@ -69,16 +69,24 @@ class BootReceiver : BroadcastReceiver() {
          * otherwise.
          */
         internal suspend fun handleBoot(context: Context, settingsRepository: SettingsRepository) {
-            // A reboot is not permission to replay an alarm whose scheduled window has passed.
-            // Clear any persisted "ringing" marker left behind when Android killed the service,
-            // then calculate and schedule only the next future occurrence.
+            // A reboot during the five-minute gap between repeat stages must not lose the
+            // remaining stage. The repeat deadline is persisted before its exact alarm is set.
+            val settings = settingsRepository.settings.first()
+            if (settings.repeatStage in 2..3 && settings.repeatAtMillis > 0L) {
+                scheduleRepeatAlarm(context, settings.repeatStage, maxOf(settings.repeatAtMillis, System.currentTimeMillis()))
+                Log.i(TAG, "boot recovery: restored pending repeat stage ${settings.repeatStage}")
+                return
+            }
+
+            // A reboot while a stage is actively ringing keeps the established policy:
+            // do not replay a missed in-progress ring; clear it and arm the next scheduled day.
             val wasRinging = settingsRepository.isAlarmRingingUnresolved()
             if (wasRinging) {
                 settingsRepository.setAlarmRinging(false)
+                settingsRepository.clearRepeatState()
                 Log.i(TAG, "boot recovery: cleared interrupted ringing state; missed alarm will not resume")
             }
 
-            val settings = settingsRepository.settings.first()
             val scheduler = AlarmScheduler(context)
             val missed = scheduler.missedWindowSinceLastHandled(settings, java.time.ZonedDateTime.now())
             Log.i(TAG, "boot recovery: missedWindow=$missed; scheduling next future occurrence")

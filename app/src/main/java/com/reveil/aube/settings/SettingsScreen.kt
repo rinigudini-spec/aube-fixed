@@ -91,6 +91,17 @@ fun SettingsScreen(
         }
     }
 
+    val pickSecondAudio = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            try {
+                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            } catch (_: SecurityException) {
+                // Same provider limitation as the primary sound picker.
+            }
+            scope.launch { settingsRepository.setSecondMusicUri(uri.toString()) }
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -162,6 +173,32 @@ fun SettingsScreen(
         OutlinedButton(onClick = { pickAudio.launch(arrayOf("audio/*")) }) {
             Text(if (current.musicUri.isNullOrBlank()) stringResource(R.string.settings_music_choose) else stringResource(R.string.settings_music_change))
         }
+
+        Spacer(Modifier.height(20.dp))
+        Text(stringResource(R.string.settings_second_music_title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
+        Spacer(Modifier.height(2.dp))
+        Text(
+            if (current.secondMusicUri.isNullOrBlank()) stringResource(R.string.settings_second_music_none)
+            else stringResource(R.string.settings_second_music_selected),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(10.dp))
+        OutlinedButton(onClick = { pickSecondAudio.launch(arrayOf("audio/*")) }) {
+            Text(stringResource(R.string.settings_second_music_choose))
+        }
+        Spacer(Modifier.height(18.dp))
+        Text(
+            stringResource(R.string.settings_second_volume, current.repeatVolumePercent.toString()),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Slider(
+            value = current.repeatVolumePercent.toFloat(),
+            onValueChange = { value -> scope.launch { settingsRepository.setRepeatVolumePercent(value.toInt()) } },
+            valueRange = 1f..100f,
+            colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.primary, activeTrackColor = MaterialTheme.colorScheme.primary)
+        )
 
         Spacer(Modifier.height(16.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)

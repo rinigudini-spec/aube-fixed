@@ -5,6 +5,10 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
 import com.reveil.aube.ringing.launchAlarm
+import com.reveil.aube.settings.SettingsRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import com.reveil.aube.tracking.SleepTrackingService
 
 class AlarmReceiver : BroadcastReceiver() {
@@ -20,6 +24,20 @@ class AlarmReceiver : BroadcastReceiver() {
                     putExtra(EXTRA_DAWN_DURATION_MINUTES, dawnMinutes)
                 }
                 ContextCompat.startForegroundService(context, serviceIntent)
+            }
+
+            ACTION_FIRE_REPEAT_ALARM -> {
+                val stage = intent.getIntExtra(EXTRA_REPEAT_STAGE, 2).coerceIn(2, 3)
+                val pending = goAsync()
+                CoroutineScope(Dispatchers.IO).launch {
+                    try {
+                        SettingsRepository(context.applicationContext).setRepeatState(stage, 0L)
+                        val now = System.currentTimeMillis()
+                        launchAlarm(context.applicationContext, now, now, stage = stage)
+                    } finally {
+                        pending.finish()
+                    }
+                }
             }
 
             ACTION_FIRE_ALARM -> {

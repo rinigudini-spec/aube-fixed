@@ -37,10 +37,14 @@ class AlarmOverlayController(private val context: Context) {
     private var overlayView: View? = null
     private var dawnStartMillis = 0L
     private var dawnEndMillis = 0L
+    private var alarmStage = 1
+    private var pulseStartMillis = 0L
 
-    fun show(dawnStartMillis: Long, dawnEndMillis: Long) {
+    fun show(dawnStartMillis: Long, dawnEndMillis: Long, alarmStage: Int = 1, pulseStartMillis: Long = dawnEndMillis) {
         this.dawnStartMillis = dawnStartMillis
         this.dawnEndMillis = dawnEndMillis
+        this.alarmStage = alarmStage.coerceIn(1, 3)
+        this.pulseStartMillis = pulseStartMillis
         if (overlayView != null || !Settings.canDrawOverlays(context)) return
 
         val root = LinearLayout(context).apply {
@@ -112,6 +116,8 @@ class AlarmOverlayController(private val context: Context) {
                 Intent.FLAG_ACTIVITY_NO_USER_ACTION
             putExtra(EXTRA_DAWN_START_MILLIS, dawnStartMillis)
             putExtra(EXTRA_DAWN_END_MILLIS, dawnEndMillis)
+            putExtra(EXTRA_PULSE_START_MILLIS, pulseStartMillis)
+            putExtra(EXTRA_ALARM_STAGE, alarmStage)
         }
         context.startActivity(intent)
     }
