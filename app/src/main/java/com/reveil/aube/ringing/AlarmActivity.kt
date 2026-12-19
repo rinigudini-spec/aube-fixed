@@ -264,7 +264,7 @@ private fun pulseScreenBrightness(elapsedMillis: Long): Float {
     val cycle = ((elapsedMillis.coerceAtLeast(0L) % 10_000L).toFloat() / 5_000f)
     val fraction = if (cycle <= 1f) cycle else cycle - 1f
     val eased = fraction * fraction * (3f - 2f * fraction)
-    return if (cycle <= 1f) 1f - 0.5f * eased else 0.5f + 0.5f * eased
+    return if (cycle <= 1f) 1f - 0.75f * eased else 0.25f + 0.75f * eased
 }
 
 @Composable
