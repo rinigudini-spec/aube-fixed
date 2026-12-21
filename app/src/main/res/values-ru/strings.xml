@@ -230,4 +230,6 @@
     <string name="settings_second_music_selected">Отдельный звук выбран</string>
     <string name="settings_second_music_choose">Добавить второй звук</string>
     <string name="settings_second_volume">Громкость второго и третьего пробуждений: %s%%</string>
+    <string name="settings_pulse_valley">Яркость впадины пульсации: %1$d%%</string>
+    <string name="settings_pulse_interval">Интервал между пиками яркости: %1$d сек.</string>
 </resources>

@@ -260,11 +260,20 @@ class AlarmActivity : ComponentActivity() {
 private enum class Phase { LIGHT, RINGING }
 
 
-private fun pulseScreenBrightness(elapsedMillis: Long): Float {
-    val cycle = ((elapsedMillis.coerceAtLeast(0L) % 10_000L).toFloat() / 5_000f)
-    val fraction = if (cycle <= 1f) cycle else cycle - 1f
+private fun pulseScreenBrightness(
+    elapsedMillis: Long,
+    valleyPercent: Int,
+    intervalSeconds: Int
+): Float {
+    // One interval is the time from one maximum-brightness peak to the next.
+    // The animation always begins at the upper peak (100%), then descends and rises.
+    val intervalMillis = intervalSeconds.coerceIn(1, 10) * 1_000L
+    val position = (elapsedMillis.coerceAtLeast(0L) % intervalMillis).toFloat() / intervalMillis
+    val fraction = if (position <= 0.5f) position * 2f else (position - 0.5f) * 2f
     val eased = fraction * fraction * (3f - 2f * fraction)
-    return if (cycle <= 1f) 1f - 0.75f * eased else 0.25f + 0.75f * eased
+    val valley = valleyPercent.coerceIn(0, 100) / 100f
+    return if (position <= 0.5f) 1f - (1f - valley) * eased
+    else valley + (1f - valley) * eased
 }
 
 @Composable
@@ -289,6 +298,8 @@ private fun AlarmScreen(
     var musicUri by remember { mutableStateOf<String?>(null) }
     var vibrationEnabled by remember { mutableStateOf(true) }
     var repeatVolume by remember { mutableStateOf(1f) }
+    var pulseValleyPercent by remember { mutableStateOf(25) }
+    var pulseIntervalSeconds by remember { mutableStateOf(10) }
     var showDismiss by remember { mutableStateOf(false) }
 
     // Without this, the system back gesture/button finishes the Activity directly —
@@ -301,6 +312,8 @@ private fun AlarmScreen(
         qrPayload = settings.effectiveQrPayload
         musicUri = if (alarmStage >= 2) settings.secondMusicUri ?: settings.musicUri else settings.musicUri
         repeatVolume = settings.repeatVolumePercent / 100f
+        pulseValleyPercent = settings.pulseValleyPercent
+        pulseIntervalSeconds = settings.pulseIntervalSeconds
         vibrationEnabled = settings.vibrationEnabled
         if (alarmStage >= 2) {
             onStartSound(musicUri, repeatVolume)
@@ -320,8 +333,9 @@ private fun AlarmScreen(
             val now = System.currentTimeMillis()
             val elapsed = (now - dawnStartMillis).coerceAtLeast(0L)
             progress = (elapsed.toFloat() / span).coerceIn(0f, 1f)
-            val brightness = if (now >= pulseStartMillis) pulseScreenBrightness(now - pulseStartMillis)
-                else dawnScreenBrightness(progress)
+            val brightness = if (now >= pulseStartMillis) {
+                pulseScreenBrightness(now - pulseStartMillis, pulseValleyPercent, pulseIntervalSeconds)
+            } else dawnScreenBrightness(progress)
             onSetBrightness(brightness)
             // Re-asserted every tick, not just set once — anything that manages to move the
             // alarm stream through a path our hardware-key block doesn't cover (the system's

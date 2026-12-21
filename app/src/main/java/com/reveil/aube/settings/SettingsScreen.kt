@@ -200,6 +200,34 @@ fun SettingsScreen(
             colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.primary, activeTrackColor = MaterialTheme.colorScheme.primary)
         )
 
+        Spacer(Modifier.height(18.dp))
+        Text(
+            stringResource(R.string.settings_pulse_valley, current.pulseValleyPercent),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Slider(
+            value = current.pulseValleyPercent.toFloat(),
+            onValueChange = { value -> scope.launch { settingsRepository.setPulseValleyPercent(value.toInt()) } },
+            valueRange = 0f..100f,
+            steps = 99,
+            colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.primary, activeTrackColor = MaterialTheme.colorScheme.primary)
+        )
+
+        Spacer(Modifier.height(8.dp))
+        Text(
+            stringResource(R.string.settings_pulse_interval, current.pulseIntervalSeconds),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Slider(
+            value = current.pulseIntervalSeconds.toFloat(),
+            onValueChange = { value -> scope.launch { settingsRepository.setPulseIntervalSeconds(value.toInt()) } },
+            valueRange = 1f..10f,
+            steps = 8,
+            colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.primary, activeTrackColor = MaterialTheme.colorScheme.primary)
+        )
+
         Spacer(Modifier.height(16.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
         Spacer(Modifier.height(8.dp))

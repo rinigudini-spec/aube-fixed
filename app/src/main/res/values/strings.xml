@@ -239,4 +239,6 @@
     <string name="settings_second_music_selected">A separate sound is selected</string>
     <string name="settings_second_music_choose">Add second sound</string>
     <string name="settings_second_volume">Volume for second and third wake-ups: %s%%</string>
+    <string name="settings_pulse_valley">Pulse valley brightness: %1$d%%</string>
+    <string name="settings_pulse_interval">Time between brightness peaks: %1$d seconds</string>
 </resources>

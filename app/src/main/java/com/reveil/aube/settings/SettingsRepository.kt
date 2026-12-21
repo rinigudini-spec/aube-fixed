@@ -108,6 +108,8 @@ data class AlarmSettings(
     val chargeReminderMinute: Int?,
     val secondMusicUri: String? = null,
     val repeatVolumePercent: Int = 100,
+    val pulseValleyPercent: Int = 25,
+    val pulseIntervalSeconds: Int = 10,
     val repeatStage: Int = 1,
     val repeatAtMillis: Long = 0L
 ) {
@@ -136,6 +138,8 @@ private val KEY_QR_PAYLOAD = stringPreferencesKey("qr_payload")
 private val KEY_MUSIC_URI = stringPreferencesKey("music_uri")
 private val KEY_SECOND_MUSIC_URI = stringPreferencesKey("second_music_uri")
 private val KEY_REPEAT_VOLUME_PERCENT = intPreferencesKey("repeat_volume_percent")
+private val KEY_PULSE_VALLEY_PERCENT = intPreferencesKey("pulse_valley_percent")
+private val KEY_PULSE_INTERVAL_SECONDS = intPreferencesKey("pulse_interval_seconds")
 private val KEY_REPEAT_STAGE = intPreferencesKey("repeat_stage")
 private val KEY_REPEAT_AT_MILLIS = longPreferencesKey("repeat_at_millis")
 private val KEY_LAST_HANDLED_DATE = stringPreferencesKey("last_handled_date")
@@ -236,6 +240,8 @@ class SettingsRepository(
             musicUri = prefs[KEY_MUSIC_URI],
             secondMusicUri = prefs[KEY_SECOND_MUSIC_URI],
             repeatVolumePercent = (prefs[KEY_REPEAT_VOLUME_PERCENT] ?: 100).coerceIn(1, 100),
+            pulseValleyPercent = (prefs[KEY_PULSE_VALLEY_PERCENT] ?: 25).coerceIn(0, 100),
+            pulseIntervalSeconds = (prefs[KEY_PULSE_INTERVAL_SECONDS] ?: 10).coerceIn(1, 10),
             repeatStage = (prefs[KEY_REPEAT_STAGE] ?: 1).coerceIn(1, 3),
             repeatAtMillis = prefs[KEY_REPEAT_AT_MILLIS] ?: 0L,
             vibrationEnabled = prefs[KEY_VIBRATION_ENABLED] ?: true,
@@ -303,6 +309,14 @@ class SettingsRepository(
 
     suspend fun setRepeatVolumePercent(percent: Int) {
         dataStore.edit { it[KEY_REPEAT_VOLUME_PERCENT] = percent.coerceIn(1, 100) }
+    }
+
+    suspend fun setPulseValleyPercent(percent: Int) {
+        dataStore.edit { it[KEY_PULSE_VALLEY_PERCENT] = percent.coerceIn(0, 100) }
+    }
+
+    suspend fun setPulseIntervalSeconds(seconds: Int) {
+        dataStore.edit { it[KEY_PULSE_INTERVAL_SECONDS] = seconds.coerceIn(1, 10) }
     }
 
     /** Persist the next repeat stage before scheduling it, so boot recovery can restore it. */
